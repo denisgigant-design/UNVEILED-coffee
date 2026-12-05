@@ -15,3 +15,7 @@ Four standalone glTF 2.0 binaries under public/models include geometry and base 
 Front designs follow the supplied images. Reverse printing and depth are interpretations. Dawn appears black in the supplied shelf footage and kraft in the collection. Saving a blend only records a preference on the device. The site is a concept and accepts no orders.
 
 Open tests/portrait.html to check narrow layout and scroll behavior on a desktop browser.
+
+## Interactive scenes
+
+Link directly to #craft for the exploded espresso machine or #shelf for the individual coffee previews. The four detail labels are concept copy. Their anchors and the shelf hit areas are measured in the original frame coordinates. Focus images 1 and 2 are exact film samples 231 and 434 for reduced motion. The film plays on touch devices. Shelf previews use the corresponding original product photographs.

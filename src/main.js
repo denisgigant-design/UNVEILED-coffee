@@ -1,9 +1,11 @@
+import {scenes,timeline} from './scenes.js?v=4';
 import {showroom} from "./showroom.js?v=3";
-import {scrollFilm} from './film.js?v=3';
+import {scrollFilm} from './film.js?v=4';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));const stage=$('.stage'),journey=$('.journey'),video=$('#film'),poster=$('#poster');const reduced=matchMedia('(prefers-reduced-motion: reduce)'),mobile=matchMedia('(max-width: 768px), (hover: none)');const images=['entrance','film-inside','film-machine','film-ritual','film-shelf'];const chapters=['The entrance','Inside the café','The craft','The ritual','The collection'];const beatNodes=$$('.beat-copy');let lastBeat=-1,progress=0;
 const imageURL=n=>new URL(`../public/img/${n}.webp`,import.meta.url).href;
 const fill=$('#progress-fill'), nav=$('.nav');
-const seek=scrollFilm(stage,video,reduced,(p,enabled)=>{
+let paintScene;
+const seek=scrollFilm(stage,video,reduced,(p,enabled,drawn)=>{
   progress=p;
   const b=p<.16?0:p<.33?1:p<.64?2:p<.84?3:4;
   if(b!==lastBeat){
@@ -15,12 +17,17 @@ const seek=scrollFilm(stage,video,reduced,(p,enabled)=>{
     });
     $('#chapter-label').textContent=chapters[b];
   }
-  if(!enabled && poster.src!==imageURL(images[b]))poster.src=imageURL(images[b]);
+  let f=enabled?drawn:(p>.99?434:(p>=215/434&&p<=252/434?231:0));
+  if(!enabled){
+    const shot=imageURL(f===231?'focus-1':f===434?'focus-2':images[b]);
+    if(poster.src!==shot)poster.src=shot;
+  }
+  paintScene?.(Math.max(0,f));
   fill.style.transform=`scaleX(${p})`;
 });
 let span=1;
 function update(){
-  seek(clamp(window.scrollY/span,0,1));
+  seek(timeline(clamp(window.scrollY/span,0,1)));
   nav.classList.toggle('solid',window.scrollY>span+80);
 }
 function measure(){span=Math.max(1,journey.offsetHeight-stage.offsetHeight);update()}
@@ -35,3 +42,5 @@ const redraw=showroom(track,products,()=>active,setBlend,reduced);
 function setBlend(i){redraw();active=(i+products.length)%products.length;const p=products[active];$('#product-number').textContent=String(active+1).padStart(2,'0');$('#blend-kicker').textContent=p.kicker;$('#blend-name').textContent=p.name;$('#blend-description').textContent=p.desc;$('#selection').textContent=chosen===p.id?'Saved to your selection.':'';$('#select-blend').firstChild.textContent=chosen===p.id?'Saved blend ':'Save this blend ';[...track.children].forEach((el,k)=>{let diff=(k-active+4)%4;if(diff===3)diff=-1;const side=diff===2;el.classList.toggle('current',diff===0);el.classList.toggle('neighbor',Math.abs(diff)===1);el.style.setProperty('--x',`${diff*87}%`);el.style.setProperty('--scale',diff===0?1:.68);el.style.setProperty('--ry',`${diff*-26}deg`);el.style.setProperty('--rz',`${diff*8}deg`);el.style.setProperty('--opacity',side?0:diff===0?1:.42);el.setAttribute('aria-hidden',String(diff!==0));});[dots,index].forEach(group=>[...group.children].forEach((el,k)=>{el.classList.toggle('active',k===active);el.setAttribute('aria-pressed',String(k===active))}));}
 $('#prev').onclick=()=>setBlend(active-1);$('#next').onclick=()=>setBlend(active+1);$('.carousel').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();setBlend(active+(e.key==='ArrowRight'?1:-1))}});let startX=0,startY=0;track.addEventListener('pointerdown',e=>{startX=e.clientX;startY=e.clientY});track.addEventListener('pointerup',e=>{const dx=e.clientX-startX,dy=e.clientY-startY;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))setBlend(active+(dx<0?1:-1))});track.addEventListener('pointermove',e=>{if(mobile.matches||reduced.matches)return;const r=track.getBoundingClientRect();track.style.setProperty('--tilt-y',`${clamp((e.clientX-r.left)/r.width-.5,-.5,.5)*14}deg`);track.style.setProperty('--tilt-x',`${clamp(.5-(e.clientY-r.top)/r.height,-.5,.5)*12}deg`)});track.addEventListener('pointerleave',()=>{track.style.setProperty('--tilt-x','0deg');track.style.setProperty('--tilt-y','0deg')});try{chosen=localStorage.getItem('unveiled-blend')||''}catch{}$('#select-blend').onclick=()=>{chosen=products[active].id;try{localStorage.setItem('unveiled-blend',chosen)}catch{}setBlend(active);$('#selection').textContent='Saved to your selection on this device. No order has been placed.'};setBlend(0);window.__unveiled={get progress(){return progress},get activeBlend(){return products[active].name},video};
 
+
+paintScene=scenes(stage,products,setBlend,()=>$("#select-blend").click(),()=>chosen,imageURL);

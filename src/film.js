@@ -102,7 +102,7 @@ export function scrollFilm(stage, video, reduced, onProgress) {
     if(Math.abs(target-position)<.28)position=target;
     else schedule();
     frame=Math.round(position);
-    onProgress(position/(count-1),enabled);
+    onProgress(position/(count-1),enabled,drawn);
     if(!enabled || busy)return;
     if(frame===drawn){
       stage.classList.add(native?'video-ready':'decode-ready');
