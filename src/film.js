@@ -129,8 +129,8 @@ export function scrollFilm(stage, video, reduced, onProgress) {
       decoder.decode(new EncodedVideoChunk({
         type:'key', timestamp:++serial*41667, data:data.subarray(lo,hi)
       }));
-      // Some hardware decoders buffer even IDR frames. Release a stalled
-      // frame, switching to the native inline player on repeated stalls.
+      // Some hardware decoders buffer even IDR frames. Hand off a stalled
+      // frame to the native inline player.
       watchdog=setTimeout(useNative,drawn<0?1500:500);
     }catch{useNative()}
   }
