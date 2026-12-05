@@ -1,0 +1,64 @@
+
+/* Unveiled v11: align labels to the filmed shelf edge; use identical vector controls. */
+.shelf .shelf-row{z-index:3}
+.shelf .pouch-name{top:auto;bottom:-3px;height:29px;transform:translateX(-50%);border-radius:999px;background:#1a1410b8;backdrop-filter:blur(8px);box-shadow:0 3px 12px #08060465;letter-spacing:.015em}
+.shelf .pouch-name[aria-pressed=true]{color:var(--ink);background:color-mix(in srgb,var(--ink) 18%,#161310b0);border-color:color-mix(in srgb,var(--ink) 66%,transparent);box-shadow:0 0 15px -6px var(--ink),inset 0 1px 0 #ffffff17}
+.shelf .pouch-name[aria-pressed=true] b:before{color:var(--ink)}
+.shelf .shelf-pagination,.shelf[data-blend=all] .shelf-pagination,.collection .carousel-controls{position:relative;inset:auto;display:flex;align-items:center;justify-content:center;gap:12px}
+.shelf .shelf-pagination .blend-arrow,.collection .carousel-controls .blend-arrow{box-sizing:border-box;display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;max-width:44px;max-height:44px;padding:0;border-radius:50%;border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);background:#161310ab;color:var(--accent);box-shadow:inset 0 1px 0 #ffffff0b;line-height:1;-webkit-appearance:none;appearance:none}
+.shelf .shelf-pagination .blend-arrow svg,.collection .carousel-controls .blend-arrow svg{display:block;width:22px;height:22px;flex:none}
+.shelf .shelf-pagination .blend-arrow:hover,.collection .carousel-controls .blend-arrow:hover{background:color-mix(in srgb,var(--accent) 10%,#161310ab);border-color:color-mix(in srgb,var(--accent) 68%,transparent)}
+.shelf .shelf-dots,.collection .carousel-controls .dots{display:flex;align-items:center;gap:0}
+.shelf .shelf-dots button,.collection .carousel-controls .dots button{display:grid;place-items:center;width:30px;height:44px;padding:0;background:transparent;border:0}
+.shelf .shelf-dots [aria-pressed=true]:before,.collection .carousel-controls .dots button.active:after{width:20px;background:color-mix(in srgb,var(--accent) 62%,transparent);box-shadow:0 0 10px -2px var(--accent)}
+.collection .collection-index button.active{background:color-mix(in srgb,var(--accent) 17%,#1b1511b0);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 60%,transparent);box-shadow:inset 0 1px 0 #ffffff16}
+.collection .collection-index button.active b{background:var(--accent);opacity:.7}
+.shelf .shelf-purchase .add-shelf{background:color-mix(in srgb,var(--accent) 20%,#161310b8);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 62%,transparent);backdrop-filter:blur(10px)}
+.shelf .shelf-purchase .add-shelf:hover{background:color-mix(in srgb,var(--accent) 29%,#161310b8)}
+@media(max-width:600px){.shelf .pouch-name{height:25px;padding:0 2px;gap:.22em}.shelf .shelf-pagination,.shelf[data-blend=all] .shelf-pagination,.collection .carousel-controls{gap:12px}}
+@media(max-height:550px) and (orientation:landscape){.shelf .pouch-name{height:22px}.shelf .shelf-pagination,.shelf[data-blend=all] .shelf-pagination{gap:8px}.shelf .shelf-ui{gap:14px}.shelf .shelf-dots button{width:24px}}
+/* Brew Lab: brass instrument and smoked glass. */
+.brew-lab{--accent:#d9a25c;position:relative;padding:clamp(64px,8vw,116px) 7vw;background:radial-gradient(ellipse at 20% 60%,#3b26183b,transparent 58%),linear-gradient(180deg,var(--bg),#15100e 65%,var(--bg));border-block:1px solid #d5ab7120;overflow:hidden}
+.brew-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:30px;max-width:1320px;margin:0 auto 34px}
+.brew-intro h2{font-size:clamp(3rem,5.6vw,6.5rem)}
+.brew-intro>p{max-width:345px;font-size:15px;line-height:1.7;padding-bottom:7px}
+.brew-panel{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:1fr 1.05fr;gap:0;border:1px solid #ddaf773b;border-radius:22px;background:#1c1511a8;box-shadow:0 30px 90px #07040370,inset 0 1px 0 #ffffff09;overflow:hidden}
+.brew-instrument{display:flex;flex-direction:column;justify-content:space-between;min-width:0;padding:24px clamp(18px,3vw,40px);background:radial-gradient(ellipse at 50% 45%,#57371f4a,transparent 66%),linear-gradient(145deg,#2c201761,#110d0b90);border-right:1px solid #d6aa7626}
+.brew-instrument-head{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:9px;letter-spacing:.15em;color:#d6b991}
+.brew-live{display:flex;align-items:center;gap:6px;white-space:nowrap;color:#c5ab86}
+.brew-live i{display:block;width:5px;height:5px;border-radius:50%;background:#dfad6c;box-shadow:0 0 10px #dca35c}
+.brew-dial{position:relative;width:min(100%,345px);aspect-ratio:1;margin:18px auto 10px;display:grid;place-items:center}
+.brew-dial>svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 6px 12px #0005)}
+#brew-arc{transition:stroke-dasharray .45s cubic-bezier(.2,.8,.2,1)}
+.brew-dial-value{position:relative;display:grid;justify-items:center;gap:5px;line-height:1.05;transform:translateY(-5px)}
+.brew-dial-value>span,.brew-dial-value small{font-size:10px;letter-spacing:.19em;color:#c0a184}
+.brew-dial-value output{font:500 clamp(43px,6.3vw,65px)/1 var(--head);letter-spacing:-.07em;color:#f5dcba;font-variant-numeric:tabular-nums}
+.brew-dial-value small{font-size:9px;color:#d9aa70}
+.brew-result{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #d5ab7128;padding-top:18px;gap:16px}
+.brew-result>div+div{padding-left:16px;border-left:1px solid #d5ab7128}
+.brew-result small,.brew-specs small{display:block;font-size:9px;letter-spacing:.12em;color:#b8a18a;margin-bottom:6px}
+.brew-result strong{display:block;color:#ecd1aa;font:500 clamp(25px,3vw,41px)/1.1 var(--head);font-variant-numeric:tabular-nums;letter-spacing:-.045em}
+.brew-result strong span{font-size:.52em;font-weight:400;color:#bfa58a}
+.brew-config{padding:clamp(22px,3.8vw,48px);min-width:0;display:flex;flex-direction:column;justify-content:center}
+.brew-config .eyebrow{margin-bottom:17px}
+.brew-methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:27px}
+.brew-methods button{border:1px solid #d5ab7135;border-radius:999px;background:#100d0b66;padding:10px 4px;min-height:44px;color:#ddc8ad;font-size:12px;white-space:nowrap;transition:background .2s,border-color .2s}
+.brew-methods button[aria-pressed=true]{background:#d9a25c24;color:#f2ca93;border-color:#d9a25c91;box-shadow:inset 0 1px 0 #ffffff10}
+.brew-slider{margin-bottom:21px}
+.brew-slider label{display:flex;align-items:center;gap:4px;font-size:14px;color:#f1e4d4;margin-bottom:8px}
+.brew-slider output{margin-left:auto;color:#f0c58c;font-weight:600;font-variant-numeric:tabular-nums}
+.brew-slider input{display:block;width:100%;height:27px;margin:0;accent-color:#d9a25c;cursor:pointer;appearance:none;background:transparent}
+.brew-slider input::-webkit-slider-runnable-track{height:4px;border-radius:8px;background:linear-gradient(to right,#c49b66 0%,#c49b66 var(--fill,50%),#584536 var(--fill,50%),#584536 100%)}
+.brew-slider input::-moz-range-track{height:4px;border-radius:8px;background:#584536}
+.brew-slider input::-moz-range-progress{height:4px;background:#c49b66;border-radius:8px}
+.brew-slider input::-webkit-slider-thumb{appearance:none;width:17px;height:17px;margin-top:-6.5px;border-radius:50%;border:1px solid #f6dbac;background:#ba8850;box-shadow:0 0 10px #d9a25c55}
+.brew-slider input::-moz-range-thumb{width:15px;height:15px;border-radius:50%;border:1px solid #f6dbac;background:#ba8850}
+.brew-scale{display:flex;justify-content:space-between;font-size:10px;color:#ab9680}
+.brew-specs{display:grid;grid-template-columns:.8fr 1.1fr 1fr;border-block:1px solid #d5ab7128;padding:14px 0;gap:9px}
+.brew-specs>div+div{border-left:1px solid #d5ab7128;padding-left:9px}
+.brew-specs strong{font:500 14px/1.35 var(--head);color:#e9ceb0}
+.brew-note{font-size:13px;color:#c9b6a0;margin-top:16px;line-height:1.55}
+.brew-disclaimer{font-size:10px;line-height:1.5;margin-top:8px;color:#ad9b89}
+.brew-next{display:flex;width:max-content;margin:27px auto 0}
+@media(max-width:760px){.brew-lab{padding:64px 6vw}.brew-intro{flex-direction:column;align-items:flex-start;gap:15px;margin-bottom:24px}.brew-intro>p{font-size:14px}.brew-intro h2{font-size:clamp(2.8rem,11vw,4.5rem)}.brew-panel{grid-template-columns:1fr;border-radius:18px}.brew-instrument{border-right:0;border-bottom:1px solid #d5ab7128;padding:20px 19px}.brew-dial{max-width:285px;margin:12px auto}.brew-config{padding:24px 18px}.brew-methods{margin-bottom:20px}.brew-specs strong{font-size:13px}.brew-result strong{font-size:31px}}
+@media(prefers-reduced-motion:reduce){#brew-arc{transition:none}}
