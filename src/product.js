@@ -91,6 +91,7 @@ export function shelfShop(shelf,products,imageURL){
    $('.add-shelf').disabled=qty[active]>=99;
    try{sessionStorage.setItem('unveiled-demo',JSON.stringify(qty))}catch{}
  }
+ window.addEventListener('storage',e=>{if(e.key==='unveiled-demo'){qty.splice(0,4,...readBasket());update()}});
  function rise(el){
    el.getAnimations().forEach(a=>a.cancel());
    if(shown&&!reduced.matches)el.animate([
