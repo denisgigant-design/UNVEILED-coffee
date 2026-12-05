@@ -176,14 +176,7 @@ export function showroom(track,products,getActive,select,reduced){
  const canvas=document.createElement('canvas');
  canvas.className='pouches';
  canvas.setAttribute('aria-hidden','true');
- const inspect=document.createElement('button');
- inspect.className='inspect';inspect.textContent='360°  ⤢';
- inspect.setAttribute('aria-label','Enlarge and rotate pouch');
- const dialog=document.createElement('dialog');
- dialog.className='viewer';
- dialog.innerHTML='<header><span></span><button aria-label="Close larger view">✕</button></header><div></div><footer><button aria-label="Rotate left">↶</button><button>Front view</button><button aria-label="Rotate right">↷</button></footer>';
- document.body.append(dialog);
- host.append(canvas,inspect);
+ host.append(canvas);
  const models=[],half=Math.PI/2;
  let gl,active=getActive(),index=active,goal=active,yaw=0,turn=0,pitch=0,tilt=0;
  let request=0,last=0,visible=false,drag=null,halfBag=100,ready=false,version=0;
@@ -191,13 +184,12 @@ export function showroom(track,products,getActive,select,reduced){
  function fallback(){
    host.classList.remove('live');
    hint.textContent='Swipe or use the arrows to explore';
-   if(dialog.open)dialog.close();
  }
- function schedule(){if(!request&&(visible||dialog.open||preview))request=requestAnimationFrame(draw)}
+ function schedule(){if(!request&&(visible||preview))request=requestAnimationFrame(draw)}
  function draw(now){
    request=0;
-   if(preview?!models[getActive()]:!ready||(!visible&&!dialog.open))return;
-   const a=getActive(), big=dialog.open||!!preview;
+   if(preview?!models[getActive()]:!ready||!visible)return;
+   const a=getActive(), big=!!preview;
    if(active!==a){
      let d=(a-active+4)%4;if(d===3)d=-1;
      goal+=d;active=a;turn=yaw=tilt=pitch=0;
@@ -237,32 +229,15 @@ export function showroom(track,products,getActive,select,reduced){
    });
  }
  function reset(){turn=Math.round(yaw/(4*half))*4*half;tilt=0;schedule()}
- function rotate(n){turn+=n*half*.5;schedule()}
- inspect.onclick=()=>{
-   const title=products[getActive()].name+' · 250 g';
-   dialog.querySelector('span').textContent=title;
-   dialog.setAttribute('aria-label',title+' 360 degree view');
-   dialog.querySelector('div').append(canvas);
-   dialog.showModal();document.body.classList.add('inspecting');schedule();
- };
- dialog.onclose=()=>{
-   document.body.classList.remove('inspecting');host.append(canvas);tilt=0;schedule();
- };
- const [close,left,front,right]=dialog.querySelectorAll('button');
- close.onclick=()=>dialog.close(); left.onclick=()=>rotate(-1);right.onclick=()=>rotate(1);front.onclick=reset;
- dialog.onkeydown=e=>{
-   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();rotate(e.key==='ArrowRight'?1:-1)}
- };
  canvas.onpointerdown=e=>{
    if(preview||drag||e.button!==0)return;
    const x=e.clientX-canvas.getBoundingClientRect().left-canvas.clientWidth*.5;
-   drag={id:e.pointerId,x:e.clientX,y:e.clientY,side:dialog.open||Math.abs(x)<halfBag?0:Math.sign(x),yaw,tilt};
+   drag={id:e.pointerId,x:e.clientX,y:e.clientY,side:Math.abs(x)<halfBag?0:Math.sign(x),yaw,tilt};
    canvas.setPointerCapture(e.pointerId);
  };
  canvas.onpointermove=e=>{
    if(!drag||drag.id!==e.pointerId||drag.side)return;
    turn=drag.yaw+(e.clientX-drag.x)*Math.PI/(halfBag*1.85);
-   if(dialog.open)tilt=Math.max(-1.45,Math.min(1.45,drag.tilt+(e.clientY-drag.y)*.009));
    schedule();
  };
  canvas.onpointerup=e=>{
