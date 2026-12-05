@@ -1,4 +1,4 @@
-import {productDialog} from './product.js?v=5';
+import {shelfShop} from './product.js?v=6';
 // Scroll timing is separate from decoded frame time. The film keeps every
 // sample, with more scroll distance for the exploded view and final shelf.
 export function timeline(u) {
@@ -14,7 +14,7 @@ const parts=[
  ['Ridge engraving','The mountain lines on each Unveiled pouch are engraved into the side panel.',962,424]
 ];
 const ease=t=>{t=Math.max(0,Math.min(t,1));return t*t*(3-2*t)};
-export function scenes(stage,products,select,save,saved,imageURL,viewer) {
+export function scenes(stage,products,imageURL) {
  const make=(tag,css,parent,html='')=>{
    const node=document.createElement(tag);
    node.className=css;node.innerHTML=html;parent.append(node);return node;
@@ -41,17 +41,8 @@ export function scenes(stage,products,select,save,saved,imageURL,viewer) {
    };
    return btn;
  });
- const shelfHint=make('p','scene-caption',shelf,'Select a pouch to unveil the blend.');
- const open=productDialog(products,select,save,saved,imageURL,viewer);
- const hits=products.map((p,i)=>{
-   const btn=make('button','shelf-hit',shelf,`<strong><b>+</b>${p.name}</strong>`);
-   btn.setAttribute('aria-label','Preview '+p.name);
-   btn.setAttribute('aria-haspopup','dialog');
-   btn.style.setProperty('--foil',p.color);
-   btn.onclick=()=>open(i,btn);
-   return btn;
- });
-
+ const shop=shelfShop(shelf,products,imageURL);
+ let shelfY;
  let width,height,normal,mid,craft,end,cy,prev=-1;
  const place=(el,x,y)=>{el.style.left=x+'px';el.style.top=y+'px'};
  function layout(){
@@ -65,7 +56,7 @@ export function scenes(stage,products,select,save,saved,imageURL,viewer) {
    cy=height*(compact? 0.54:.52);
    craft=tall?Math.min(.95*width/792,(height-291)/640):
               Math.min(width*.91/1280,height*(compact? 0.65:.71)/720);
-   end=Math.min(width*.94/938,height*(compact? 0.66:.88)/720);
+
    const h=height, cx=width/2;
    const labelWidth=Math.min(196,tall? 0.45*width:.22*width);
    const gap=tall?Math.min(52,Math.max(29,(h-630*craft)*.13)):0;
@@ -85,22 +76,14 @@ export function scenes(stage,products,select,save,saved,imageURL,viewer) {
    const titleY=tall?Math.max(106,(74+top-22)/2):Math.max(105,h*.16);
    place(machine.firstElementChild,cx,titleY);
    place(caption,cx,tall?(bottom+22+h-62)/2:compact?h-29:h*.875);
-   const shelfTop=cy-150*end, shelfFoot=cy+199*end;
-   place(shelf.firstElementChild,cx,Math.max(110,(72+shelfTop)/2));
-   place(shelfHint,cx,(shelfFoot+48+h-70)/2);
-   // Keep labels readable in short landscape screens where the video is narrow.
-   hits.forEach((button,i)=>{
-      place(button,cx+([293,531,767,1003][i]-640)*end,shelfTop);
-      button.style.width=(219*end)+'px';
-      button.style.height=(349*end)+'px';
-   });
+   [end,shelfY]=shop.layout(width,height);
    prev=-1;
  }
  layout();
  let warmed=false, latest=0;
  function paint(f){
    latest=f;
-   if(f>=378&&!warmed){warmed=true;viewer.warm()}
+   if(f>=378&&!warmed){warmed=true;shop.warm()}
    if(prev===f)return;
    if(prev>=0 && (prev<190||prev>277&&prev<374) && (f<190||f>277&&f<374))return;
    prev=f;
@@ -108,11 +91,13 @@ export function scenes(stage,products,select,save,saved,imageURL,viewer) {
    const t=a+b, scale=(normal*(1-t)+a*craft+b*end)/normal;
    const style=stage.style;
    style.setProperty('--scene-t',t);
-   style.setProperty('--pose',`translate(-50%,-50%) translateY(${mid*(1-t)+cy*t}px) scale(${scale})`);
+   style.setProperty('--pose',`translate(-50%,-50%) translateY(${mid*(1-t)+cy*a+shelfY*b}px) scale(${scale})`);
    const showParts=f>=215&&f<=252, showShelf=f===434;
    for(const [node,shown] of [[machine,showParts],[shelf,showShelf]]){
      node.inert=!shown;node.classList.toggle('visible',shown);
    }
+   stage.classList.toggle("at-shelf",showShelf);
+   shop.display(showShelf);
    stage.querySelector('.stage-content').inert=t>.45;
    stage.classList.toggle('focused',t>.45);
  }

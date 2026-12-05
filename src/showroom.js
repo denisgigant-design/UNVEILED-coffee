@@ -54,10 +54,15 @@ void main(){
  float sweep=.5+.5*sin(ray.x*6.+P.x*4.+P.y*1.2);
  vec3 foil=base*(.74+.61*sweep+.72*left+.5*right)+gloss;
  vec3 rgb=mix(matte,foil,min(1.,mr.y*1.4))+.028*grain;
+ // Shelf focus uses a softbox reflection that travels over the folds.
+ if(exposure>1.01){
+   float gleam=lobe(ray,vec3(-.42,.22,.89),16.);
+   rgb+=accent*(.17*gleam+.24*edge);
+ }
  gl_FragColor=vec4(rgb*exposure,1.);
 }`;
 
-function renderer(canvas){
+export function renderer(canvas, shelf=false){
  const gl=canvas.getContext('webgl',{alpha:true,antialias:true});
  if(!gl)throw Error('WebGL unavailable');
  const p=gl.createProgram();
@@ -79,10 +84,10 @@ function renderer(canvas){
    try{img.src=url;await img.decode()}finally{URL.revokeObjectURL(url)}
    // Full resolution for the lettering. Smaller reflections map for mobile memory.
    let source=img;
-   if(material){
+   if(material||shelf){
      source=document.createElement('canvas');
-     source.width=source.height=512;
-     source.getContext('2d').drawImage(img,0,0,512,512);
+     source.width=source.height=material?512:1024;
+     source.getContext('2d').drawImage(img,0,0,source.width,source.height);
    }
    const tex=gl.createTexture();
    gl.bindTexture(gl.TEXTURE_2D,tex);

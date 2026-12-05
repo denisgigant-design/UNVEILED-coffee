@@ -1,5 +1,5 @@
-import {scenes,timeline} from './scenes.js?v=5';
-import {showroom} from "./showroom.js?v=5";
+import {scenes,timeline} from './scenes.js?v=6';
+import {showroom} from "./showroom.js?v=6";
 import {scrollFilm} from './film.js?v=4';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));const stage=$('.stage'),journey=$('.journey'),video=$('#film'),poster=$('#poster');const reduced=matchMedia('(prefers-reduced-motion: reduce)'),mobile=matchMedia('(max-width: 768px), (hover: none)');const images=['entrance','film-inside','film-machine','film-ritual','film-shelf'];const chapters=['The entrance','Inside the café','The craft','The ritual','The collection'];const beatNodes=$$('.beat-copy');let lastBeat=-1,progress=0;
 const imageURL=n=>new URL(`../public/img/${n}.webp${n.endsWith('-cut')?'?v=5':''}`,import.meta.url).href;
@@ -49,4 +49,4 @@ function setBlend(i){viewer.schedule();active=(i+products.length)%products.lengt
 $('#prev').onclick=()=>setBlend(active-1);$('#next').onclick=()=>setBlend(active+1);$('.carousel').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();setBlend(active+(e.key==='ArrowRight'?1:-1))}});let startX=0,startY=0;track.addEventListener('pointerdown',e=>{startX=e.clientX;startY=e.clientY});track.addEventListener('pointerup',e=>{const dx=e.clientX-startX,dy=e.clientY-startY;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))setBlend(active+(dx<0?1:-1))});track.addEventListener('pointermove',e=>{if(mobile.matches||reduced.matches)return;const r=track.getBoundingClientRect();track.style.setProperty('--tilt-y',`${clamp((e.clientX-r.left)/r.width-.5,-.5,.5)*14}deg`);track.style.setProperty('--tilt-x',`${clamp(.5-(e.clientY-r.top)/r.height,-.5,.5)*12}deg`)});track.addEventListener('pointerleave',()=>{track.style.setProperty('--tilt-x','0deg');track.style.setProperty('--tilt-y','0deg')});try{chosen=localStorage.getItem('unveiled-blend')||''}catch{}$('#select-blend').onclick=()=>{chosen=products[active].id;try{localStorage.setItem('unveiled-blend',chosen)}catch{}setBlend(active);$('#selection').textContent='Saved to your selection on this device. No order has been placed.'};setBlend(0);window.__unveiled={get progress(){return progress},get activeBlend(){return products[active].name},video};
 
 
-paintScene=scenes(stage,products,setBlend,()=>$("#select-blend").click(),()=>chosen,imageURL,viewer);
+paintScene=scenes(stage,products,imageURL);
