@@ -1,3 +1,4 @@
+import {productDialog} from './product.js?v=5';
 // Scroll timing is separate from decoded frame time. The film keeps every
 // sample, with more scroll distance for the exploded view and final shelf.
 export function timeline(u) {
@@ -13,7 +14,7 @@ const parts=[
  ['Ridge engraving','The mountain lines on each Unveiled pouch are engraved into the side panel.',962,424]
 ];
 const ease=t=>{t=Math.max(0,Math.min(t,1));return t*t*(3-2*t)};
-export function scenes(stage,products,select,save,saved,imageURL) {
+export function scenes(stage,products,select,save,saved,imageURL,viewer) {
  const make=(tag,css,parent,html='')=>{
    const node=document.createElement(tag);
    node.className=css;node.innerHTML=html;parent.append(node);return node;
@@ -40,47 +41,14 @@ export function scenes(stage,products,select,save,saved,imageURL) {
    };
    return btn;
  });
- const shelfHint=make('p','scene-caption',shelf,'Select a pouch for a closer look.');
- const dialog=make('dialog','blend-preview',document.body,`
-   <button class="dismiss" aria-label="Close preview">×</button>
-   <div class="pack-photo"></div>
-   <section><p class="eyebrow"></p><h2 id="preview-name"></h2>
-   <p class="pack-spec">Whole bean &nbsp; · &nbsp; 250 g</p><p class="pack-story"></p>
-   <div class="pack-actions"><button class="primary">View in 3D</button>
-   <button class="keep">Save blend</button></div></section>`);
- dialog.setAttribute('aria-labelledby','preview-name');
- const find=s=>dialog.querySelector(s);
- const keep=find('.keep');
- find('.dismiss').onclick=()=>dialog.close();
- dialog.onclose=()=>{if(!document.querySelector('dialog[open]'))document.body.classList.remove('inspecting')};
- dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+ const shelfHint=make('p','scene-caption',shelf,'Select a pouch to unveil the blend.');
+ const open=productDialog(products,select,save,saved,imageURL,viewer);
  const hits=products.map((p,i)=>{
    const btn=make('button','shelf-hit',shelf,`<strong><b>+</b>${p.name}</strong>`);
    btn.setAttribute('aria-label','Preview '+p.name);
    btn.setAttribute('aria-haspopup','dialog');
    btn.style.setProperty('--foil',p.color);
-   btn.onclick=()=>{
-     select(i);
-     const img=new Image();
-     img.src=imageURL(p.id);img.alt='Unveiled Coffee '+p.name+' pouch';
-     find('.pack-photo').replaceChildren(img);
-     dialog.style.setProperty('--accent',p.color);
-     find('h2').textContent=p.name;
-     find('.eyebrow').textContent=p.kicker;
-     find('.pack-story').textContent=p.desc;
-     const mark=()=>{keep.textContent=saved()===p.id?'Saved ✓':'Save blend'};
-     mark();keep.onclick=()=>{save();mark()};
-     find('.primary').onclick=()=>{
-       dialog.close();document.body.classList.remove('inspecting');
-       const carousel=document.querySelector('.carousel');
-       carousel.focus({preventScroll:true});
-       carousel.scrollIntoView({behavior:'instant',block:'start'});
-       const open=document.querySelector('.live .inspect');
-       if(open)open.click();
-     };
-     dialog.showModal();
-     document.body.classList.add('inspecting');
-   };
+   btn.onclick=()=>open(i,btn);
    return btn;
  });
 
@@ -129,9 +97,10 @@ export function scenes(stage,products,select,save,saved,imageURL) {
    prev=-1;
  }
  layout();
- let latest=0;
+ let warmed=false, latest=0;
  function paint(f){
    latest=f;
+   if(f>=378&&!warmed){warmed=true;viewer.warm()}
    if(prev===f)return;
    if(prev>=0 && (prev<190||prev>277&&prev<374) && (f<190||f>277&&f<374))return;
    prev=f;

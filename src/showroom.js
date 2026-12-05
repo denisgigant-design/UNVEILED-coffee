@@ -1,4 +1,4 @@
-// Renderer for the four self-contained, indexed, static glTF 2.0 pouches.
+// Renderer for the four self-contained, indexed, animated glTF 2.0 pouches.
 // Positions are in metres. glTF UVs start at the top of each embedded PNG.
 const vertex=`
 attribute vec3 pos,nor;
@@ -94,7 +94,7 @@ function renderer(canvas){
    return tex;
  }
  async function load(id){
-   const res=await fetch(new URL('../public/models/'+id+'.glb',import.meta.url));
+   const res=await fetch(new URL('../public/models/'+id+'.glb?v=5',import.meta.url));
    if(!res.ok)throw Error(id+' unavailable');
    const bin=await res.arrayBuffer(), len=new DataView(bin).getUint32(12,true);
    const doc=JSON.parse(new TextDecoder().decode(new Uint8Array(bin,20,len)));
@@ -114,7 +114,12 @@ function renderer(canvas){
      [gl.getAttribLocation(p,name),buffer(mesh.attributes[key],gl.ARRAY_BUFFER),name==='uv'?2:3]);
    const idx=buffer(mesh.indices,gl.ELEMENT_ARRAY_BUFFER);
    const accent=id==='midnight'?[.68,.85,1]:id==='ember'?[1,.44,.16]:[1,.72,.41];
-   return (yaw,pitch,bank,x,z,light)=>{
+   // Read the Unveil clip's Y-axis quaternion keys. The keys are evenly spaced.
+   const sampler=doc.animations[0].samplers[0];
+   const q=bytes(doc.accessors[sampler.output].bufferView);
+   const keys=new Float32Array(q.buffer,q.byteOffset,q.byteLength/4);
+   const angle=k=>2*Math.atan2(keys[k*4+1],keys[k*4+3]);
+   const render=(yaw,pitch,bank,x,z,light)=>{
      fields.forEach(([a,b,n])=>{
        gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(a);
        gl.vertexAttribPointer(a,n,gl.FLOAT,false,0,0);
@@ -128,6 +133,12 @@ function renderer(canvas){
      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,idx);
      gl.drawElements(gl.TRIANGLES,doc.accessors[mesh.indices].count,gl.UNSIGNED_SHORT,0);
    };
+   render.duration=doc.accessors[sampler.input].max[0]*1000;
+   render.angle=t=>{
+     const k=t*(keys.length/4-1), a=Math.floor(k);
+     return angle(a)+(angle(Math.ceil(k))-angle(a))*(k-a);
+   };
+   return render;
  }
  function clear(aspect,zoom){
    gl.viewport(0,0,canvas.width,canvas.height);
@@ -153,16 +164,17 @@ export function showroom(track,products,getActive,select,reduced){
  const models=[],half=Math.PI/2;
  let gl,active=getActive(),index=active,goal=active,yaw=0,turn=0,pitch=0,tilt=0;
  let request=0,last=0,visible=false,drag=null,halfBag=100,ready=false,version=0;
+ let preview=null, started=null, tasks=[];
  function fallback(){
    host.classList.remove('live');
    hint.textContent='Swipe or use the arrows to explore';
    if(dialog.open)dialog.close();
  }
- function schedule(){if(!request&&(visible||dialog.open))request=requestAnimationFrame(draw)}
+ function schedule(){if(!request&&(visible||dialog.open||preview))request=requestAnimationFrame(draw)}
  function draw(now){
    request=0;
-   if(!ready||(!visible&&!dialog.open))return;
-   const a=getActive(), big=dialog.open;
+   if(preview?!models[getActive()]:!ready||(!visible&&!dialog.open))return;
+   const a=getActive(), big=dialog.open||!!preview;
    if(active!==a){
      let d=(a-active+4)%4;if(d===3)d=-1;
      goal+=d;active=a;turn=yaw=tilt=pitch=0;
@@ -181,6 +193,16 @@ export function showroom(track,products,getActive,select,reduced){
      canvas.width=Math.round(w*px);canvas.height=Math.round(h*px);
    }
    const aspect=w/h,zoom=Math.min(1.78,aspect*(big?2.82:1.62));
+   if(preview){
+     const render=models[a];
+     if(started===null)started=now;
+     const t=reduced.matches||preview.dataset.state==='still'?1:Math.min(1,(now-started)/render.duration);
+     preview.dataset.state=t<1?'turning':'still';
+     if(t<1)schedule();
+     gl.clear(aspect,zoom);
+     render(t===1?0:render.angle(t),0,0,0,0,1);
+     return;
+   }
    halfBag=zoom*h*.16;
    const spread=Math.min(.86,aspect/zoom*1.15);
    gl.clear(aspect,zoom);
@@ -209,7 +231,7 @@ export function showroom(track,products,getActive,select,reduced){
    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();rotate(e.key==='ArrowRight'?1:-1)}
  };
  canvas.onpointerdown=e=>{
-   if(drag||e.button!==0)return;
+   if(preview||drag||e.button!==0)return;
    const x=e.clientX-canvas.getBoundingClientRect().left-canvas.clientWidth*.5;
    drag={id:e.pointerId,x:e.clientX,y:e.clientY,side:dialog.open||Math.abs(x)<halfBag?0:Math.sign(x),yaw,tilt};
    canvas.setPointerCapture(e.pointerId);
@@ -228,30 +250,49 @@ export function showroom(track,products,getActive,select,reduced){
  };
  canvas.onlostpointercapture=()=>{drag=null};
  canvas.ondblclick=reset;
- async function init(){
-   const v=++version;
-   try{
-     gl=renderer(canvas);
-     const start=getActive();
-     for(const d of [0,1,3,2]){
-       const i=(start+d)%4;
-       const model=await gl.load(products[i].id);
-       if(v!==version)return;
-       models[i]=model;
+ function load(i){
+   if(tasks[i])return tasks[i];
+   const v=version;
+   tasks[i]=(async()=>{
+     gl??=renderer(canvas);
+     const model=await gl.load(products[i].id);
+     if(v!==version)return;
+     models[i]=model;
+     if(products.every((_,j)=>models[j])){
+       ready=true;index=goal=active=getActive();
+       host.classList.add('live');
+       hint.textContent='Drag to rotate · Tap a side pouch to switch';
      }
-     ready=true;index=goal=active=getActive();
-     host.classList.add('live');
-     hint.textContent='Drag to rotate · Tap a side pouch to switch';
      schedule();
-   }catch(e){if(v===version){fallback();console.warn('Pouch preview:',e)}}
+   })().catch(e=>{
+     if(v!==version)return;
+     tasks[i]=null;
+     if(preview&&getActive()===i)preview.dataset.state='fallback';
+     console.warn('Pouch preview:',e);
+   });
+   return tasks[i];
  }
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();version++;ready=false;fallback()});
- canvas.addEventListener('webglcontextrestored',init);
+ function warm(){for(const d of [0,1,3,2])load((getActive()+d)%4)}
+ function show(slot){
+   preview=slot;started=null;drag=null;turn=yaw=tilt=pitch=0;
+   slot.dataset.state='loading';
+   slot.append(canvas);
+   load(getActive());schedule();
+ }
+ function hide(){
+   preview=null;host.append(canvas);schedule();
+ }
+ canvas.addEventListener('webglcontextlost',e=>{
+   e.preventDefault();version++;tasks=[];models.length=0;ready=false;gl=null;
+   if(preview)preview.dataset.state='fallback';
+   fallback();
+ });
+ canvas.addEventListener('webglcontextrestored',warm);
  new ResizeObserver(schedule).observe(canvas);
  new IntersectionObserver(([entry])=>{
    visible=entry.isIntersecting;
-   if(visible&&!version)init();
+   if(visible)warm();
    schedule();
  },{rootMargin:'600px'}).observe(host);
- return schedule;
+ return {schedule,warm,show,hide};
 }
