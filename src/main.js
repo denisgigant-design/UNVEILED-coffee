@@ -1,5 +1,5 @@
-import {scenes,timeline} from './scenes.js?v=7';
-import {showroom} from "./showroom.js?v=7";
+import {scenes,timeline} from './scenes.js?v=8';
+import {showroom} from "./showroom.js?v=8";
 import {scrollFilm} from './film.js?v=4';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));const stage=$('.stage'),journey=$('.journey'),video=$('#film'),poster=$('#poster');const reduced=matchMedia('(prefers-reduced-motion: reduce)'),mobile=matchMedia('(max-width: 768px), (hover: none)');const images=['entrance','film-inside','film-machine','film-ritual','film-shelf'];const chapters=['The entrance','Inside the café','The craft','The ritual','The collection'];const beatNodes=$$('.beat-copy');let lastBeat=-1,progress=0;
 const imageURL=n=>new URL(`../public/img/${n}.webp${n.endsWith('-cut')?'?v=5':''}`,import.meta.url).href;

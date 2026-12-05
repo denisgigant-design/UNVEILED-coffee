@@ -1,4 +1,5 @@
-import {renderer} from './showroom.js?v=7';
+import {front,turn,unwind,matrix,fit} from './rotation.js?v=8';
+import {renderer} from './showroom.js?v=8';
 // Concept profiles and demo prices. No checkout or payment service.
 const profiles=[
  ['Medium roast','Cocoa · Hazelnut · Caramel','A round, chocolatey cup with a soft, nutty finish.',14],
@@ -15,7 +16,7 @@ export function shelfShop(shelf,products,imageURL){
    <div class="shelf-base">
      <div class="shelf-ui">
        <div class="shelf-pagination">
-         <button class="replay" aria-label="Spin selected coffee 360 degrees">↻ 360°</button>
+         <button class="front-view" aria-label="Return pouch to front view">Front</button>
          <button aria-label="Previous blend on shelf">←</button>
          <div class="shelf-dots"></div>
          <button aria-label="Next blend on shelf">→</button>
@@ -45,7 +46,7 @@ export function shelfShop(shelf,products,imageURL){
  // Edges in the 1280 × 720 source. The camera settles in samples 432–434.
  // Bounds are per pouch rather than evenly spaced columns.
  const boxes=[[186,212,400,559],[425,212,637,559],[661,212,873,559],[897,211,1108,558]];
- const poses=boxes.map(()=>({angle:0,mix:0,lift:0,spin:false,start:null}));
+ const poses=boxes.map(()=>({q:front,rest:false,mix:0,lift:0,spin:false,start:null}));
  let frame=0, gesture=null, dirty=true, size=0, width=0, focus=0, gl;
  function readBasket(){
    try{
@@ -65,9 +66,12 @@ export function shelfShop(shelf,products,imageURL){
    return b;
  });
  const dots=products.map((p,i)=>button($('.shelf-dots'),'Go to '+p.name,()=>toggle(i)));
- dots.forEach((b,i)=>{
-   b.innerHTML=`<span>${products[i].name}</span>`;
-   b.style.setProperty('--ink',products[i].color);
+ const names=products.map((p,i)=>{
+   const b=button(row,p.name,()=>toggle(i));
+   b.className='pouch-name';
+   b.style.setProperty('--ink',p.color);
+   b.innerHTML=`<b aria-hidden="true"></b>${p.name}`;
+   return b;
  });
  const rows=products.map((p,i)=>{
    const r=document.createElement('div');
@@ -117,21 +121,17 @@ export function shelfShop(shelf,products,imageURL){
  $('.reset-row').onclick=()=>{
    const i=active;pick(-1);bags[i].focus({preventScroll:true});
  };
- $('.replay').onclick=()=>{
+ $('.front-view').onclick=()=>{
    const state=poses[active];
-   state.spin=true;state.manual=true;state.start=null;refresh();
+   state.spin=false;state.rest=true;schedule();
  };
  function guide(){
-   $('.replay').disabled=!models[active];
-   $('.shelf-guide').textContent=active<0?'Choose a pouch for a 360° spin':
-     models[active]?'Drag to turn · Tap again to show all':'Tap again to show all';
+   $('.front-view').disabled=!models[active];
+   $('.shelf-guide').textContent=active<0?'Tap to unveil':
+     models[active]?'Drag in any direction · Tap again to show all':'Tap again to show all';
  }
  function pick(i){
-   if(active>=0){
-     const old=poses[active];
-     old.spin=false;
-     old.angle=Math.atan2(Math.sin(old.angle),Math.cos(old.angle));
-   }
+   if(active>=0)poses[active].spin=false;
    active=i;
    if(!cart.hidden)basket(false,false);
    const selected=i>=0;
@@ -145,9 +145,9 @@ export function shelfShop(shelf,products,imageURL){
    $('.notes').textContent=notes;
    $('.add-shelf').textContent='€'+price+'   ·   Add to basket';
    $('.demo').textContent='Demo price & tasting notes · No payments';
-   for(const set of [dots,bags])set.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===active)));
+   for(const set of [dots,bags,names])set.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===active)));
    if(selected){
-     Object.assign(poses[i],{spin:true,manual:false,start:null});
+     Object.assign(poses[i],{spin:true,rest:poses[i].q!==front,start:null});
      rise($('.shelf-offer'));
    }
    update();guide();refresh();
@@ -174,21 +174,21 @@ export function shelfShop(shelf,products,imageURL){
        state.mix=approach(state.mix,1,230);
        if(state.mix===1){
          state.lift=approach(state.lift,1,360);
-         if(state.spin&&render){
-           if(state.start===null){
-             state.start=now;
-             state.from=Math.atan2(Math.sin(state.angle),Math.cos(state.angle));
-           }
-           const t=reduced.matches&&!state.manual?1:Math.min(1,(now-state.start)/render.duration);
-           state.angle=t<1?state.from+(1-state.from/(2*Math.PI))*render.angle(t):0;
+         if(state.rest){
+           state.q=unwind(state.q,reduced.matches?Math.PI:dt/96);
+           state.rest=state.q!==front;
+         }else if(state.spin&&render){
+           state.start??=now;
+           const t=reduced.matches?1:Math.min(1,(now-state.start)/render.duration);
+           state.q=t<1?turn(front,0,render.angle(t)):front;
            state.spin=t<1;
          }
        }
-       if(state.lift<1||state.mix<1||(state.spin&&render))schedule();
+       if(state.rest||state.lift<1||state.mix<1||(state.spin&&render))schedule();
      }else{
        state.lift=approach(state.lift,0,190);
-       state.angle=approach(state.angle,0,84);
-       if(!state.lift&&!state.angle)state.mix=approach(state.mix,0,220);
+       state.q=unwind(state.q,reduced.matches?Math.PI:dt/84);
+       if(!state.lift&&state.q===front)state.mix=approach(state.mix,0,220);
        if(state.mix)schedule();
      }
      const layer=b.firstElementChild, gain=smooth(state.lift);
@@ -196,15 +196,16 @@ export function shelfShop(shelf,products,imageURL){
      layer.style.setProperty('--gain',gain);
      if(!render||!state.mix)return;
      const target=layer.lastElementChild;
-     if(!dirty&&state.saved===state.angle&&state.lit===gain)return;
+     if(!dirty&&state.saved===state.q&&state.lit===gain)return;
      if(target.width!==off.width||target.height!==off.height){
        target.width=off.width;target.height=off.height;
      }
-     gl.clear(.68,1.96);
-     render(state.angle,0,0,0,0,1+.12*gain);
+     const orientation=matrix(state.q);
+     gl.clear(.68,1.96*fit(orientation,render.points));
+     render(0,0,0,0,0,1+.12*gain,orientation);
      const ctx=target.getContext('2d');
      ctx.clearRect(0,0,off.width,off.height);ctx.drawImage(off,0,0);
-     state.saved=state.angle;state.lit=gain;
+     state.saved=state.q;state.lit=gain;
      b.classList.add('rendered');
    });
    dirty=false;
@@ -234,21 +235,26 @@ export function shelfShop(shelf,products,imageURL){
    focus=409;
    const head=heading.offsetHeight, controls=base.offsetHeight;
    const gap=short?3:10;
-   const room=Math.max(78,h-nav-head-controls-gap*3);
-   size=Math.min(w*.96/950,room/(focus+45));
-   const spare=Math.max(0,room-(focus+45)*size);
+   const labelBand=short?31:h<=680?39:50;
+   const room=Math.max(78,h-nav-head-controls-labelBand-gap*3);
+   size=Math.min(w*.96/950,room/focus);
+   const spare=Math.max(0,room-focus*size);
    heading.style.left='50%';heading.style.top=nav+head/2+spare*.26+'px';
    const foot=nav+head+gap+spare*.47+size*focus;
    const center=foot-199*size;
    row.style.cssText=`top:${foot-size*focus}px;height:${size*focus}px`;
    boxes.forEach(([x1,y1,x2,y2],i)=>{
-     const b=bags[i];
+     const b=bags[i], label=names[i];
+     label.style.left=w/2+((x1+x2)/2-640)*size+'px';
+     label.style.width=Math.min(139,217*size)+'px';
+     label.classList.toggle('tight',size*217<82);
+     label.style.fontSize=Math.min(short?12:15,Math.max(9,217*size*.148))+'px';
      b.style.left=w/2+(x1-640)*size+'px';
      b.style.width=(x2-x1)*size+'px';
      b.style.height=(y2-y1)*size+'px';
      b.style.bottom=(559-y2)*size+'px';
    });
-   base.style.top=foot+45*size+gap+spare*.12+'px';
+   base.style.top=foot+labelBand+gap+spare*.12+'px';
    const pixels=Math.min(1080,Math.max(160,Math.round(size*focus*Math.min(2.5,devicePixelRatio))));
    if(off.height!==pixels||off.width!==Math.round(.68*pixels)){
      off.height=pixels;off.width=Math.round(.68*pixels);
@@ -264,52 +270,83 @@ export function shelfShop(shelf,products,imageURL){
      gesture=null;cancelAnimationFrame(frame);frame=0;
      pick(-1);
      poses.forEach((state,i)=>{
-       Object.assign(state,{angle:0,mix:0,lift:0,spin:false});
+       Object.assign(state,{q:front,rest:false,mix:0,lift:0,spin:false});
        bags[i].firstElementChild.style.opacity=0;
      });
    }
  }
  let blockClick=false;
  function begin(e){
-   if(!e.isPrimary||e.button!==0||gesture)return;
-   blockClick=false;
    const hit=e.target.closest('button');
-   gesture={id:e.pointerId,x:e.clientX,y:e.clientY,from:poses[active]?.angle,index:active,rotate:hit===bags[active]&&!!models[active],moved:false};
+   if(e.button!==0)return;
+   if(gesture?.rotate&&!gesture.second&&hit===bags[active]&&e.pointerType==='touch'){
+     gesture.second={id:e.pointerId,x:e.clientX,y:e.clientY};
+     gesture.moved=true;hit.setPointerCapture(e.pointerId);return;
+   }
+   if(!e.isPrimary||gesture)return;
+   blockClick=false;
+   const rotate=hit===bags[active]&&!!models[active];
+   // Freeze exactly the pose currently visible, including a partial spin.
+   if(rotate){poses[active].spin=false;poses[active].rest=false}
+   gesture={id:e.pointerId,x:e.clientX,y:e.clientY,index:active,rotate,moved:false};
    (hit||e.currentTarget).setPointerCapture(e.pointerId);
  }
  function move(e){
-   if(gesture?.id!==e.pointerId)return;
-   const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
-   if(!gesture.moved&&(Math.abs(dx)<6||Math.abs(dy)>Math.abs(dx)))return;
-   gesture.moved=true;
-   if(gesture.rotate&&gesture.index===active){
-     const state=poses[active];
-     state.spin=false;state.mix=1;
-     state.angle=gesture.from+Math.PI*dx/Math.max(82,size*focus*.55);
-     schedule();
+   const g=gesture;
+   if(!g||g.index!==active)return;
+   const pt=e.pointerId===g.id?g:e.pointerId===g.second?.id?g.second:null;
+   if(!pt)return;
+   const dx=e.clientX-pt.x,dy=e.clientY-pt.y;
+   if(!g.moved&&(g.rotate?Math.hypot(dx,dy)<4:Math.abs(dx)<6||Math.abs(dy)>Math.abs(dx)))return;
+   g.moved=true;
+   if(!g.rotate)return;
+   const state=poses[active], scale=Math.PI/Math.max(82,size*focus*.55);
+   state.mix=1;
+   if(g.second){
+     // Two fingers twist around the viewing axis.
+     const before=Math.atan2(g.y-g.second.y,g.x-g.second.x);
+     pt.x=e.clientX;pt.y=e.clientY;
+     const after=Math.atan2(g.y-g.second.y,g.x-g.second.x);
+     state.q=turn(state.q,0,0,before-after);
+   }else{
+     state.q=e.shiftKey?turn(state.q,0,0,-dx*scale):turn(state.q,dy*scale,dx*scale);
+     pt.x=e.clientX;pt.y=e.clientY;
    }
+   schedule();
  }
  function end(e){
-   if(gesture?.id!==e.pointerId)return;
-   const dx=e.clientX-gesture.x;
-   blockClick=gesture.moved;
-   if(blockClick&&!gesture.rotate&&Math.abs(dx)>Math.min(40,width*.09))step(-Math.sign(dx));
+   const g=gesture;
+   if(!g||(g.id!==e.pointerId&&g.second?.id!==e.pointerId))return;
+   blockClick=g.moved;
+   if(g.second){
+     if(g.id===e.pointerId)Object.assign(g,g.second);
+     g.second=null;return;
+   }
+   const dx=e.clientX-g.x;
+   if(e.type==='pointerup'&&blockClick&&!g.rotate&&Math.abs(dx)>Math.min(40,width*.09))step(-Math.sign(dx));
    gesture=null;
  }
  for(const el of [row,pagination,$('.shelf-copy')]){
    el.onpointerdown=begin;el.onpointermove=move;el.onpointerup=end;
-   el.onlostpointercapture=el.onpointercancel=e=>{if(gesture?.id===e.pointerId)gesture=null};
+   el.onlostpointercapture=el.onpointercancel=end;
    el.addEventListener('click',e=>{
-     if(blockClick&&e.detail){e.preventDefault();e.stopPropagation();blockClick=false}
+     if(blockClick&&e.detail){e.preventDefault();e.stopPropagation()}
    },true);
  }
  shelf.onkeydown=e=>{
    if(e.key==='Escape'&&!cart.hidden){basket(false);return}
    if(e.key==='Escape'&&active>=0){$('.reset-row').click();return}
    if(!cart.hidden)return;
+   if(active>=0&&e.shiftKey&&e.key.startsWith('Arrow')){
+     const state=poses[active],step=Math.PI/8;
+     e.preventDefault();state.spin=state.rest=false;
+     state.q=turn(state.q,e.key==='ArrowUp'?-step:e.key==='ArrowDown'?step:0,
+       e.key==='ArrowLeft'?-step:e.key==='ArrowRight'?step:0);
+     schedule();return;
+   }
    if(['ArrowLeft','ArrowRight'].includes(e.key)){
      e.preventDefault();step(e.key==='ArrowRight'?1:-1);
-     for(const set of [bags,dots])if(set.includes(e.target))set[active].focus({preventScroll:true});
+     for(const set of [bags,dots,names])if(set.includes(e.target))set[active].focus({preventScroll:true});
    }
  };
  pick(-1);

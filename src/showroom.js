@@ -8,11 +8,18 @@ uniform vec3 placement;
 varying vec2 st;
 varying vec3 N,P;
 mat2 turn(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
+#ifdef SHELF
+uniform mat3 orientation;
+#endif
 vec3 rotateBag(vec3 v){
+  #ifdef SHELF
+  return orientation*v;
+  #else
   v.xz=turn(-yaw)*v.xz;
   v.yz=turn(pitch)*v.yz;
   v.xy=turn(bank)*v.xy;
   return v;
+  #endif
 }
 void main(){
   st=uv;N=rotateBag(nor);
@@ -81,7 +88,7 @@ export function renderer(canvas, shelf=false){
  gl.linkProgram(p);
  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
  gl.useProgram(p);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);
- const loc=Object.fromEntries(['aspect','zoom','yaw','bank','pitch','placement','exposure','paint','finish','accent'].map(n=>[n,gl.getUniformLocation(p,n)]));
+ const loc=Object.fromEntries(['orientation','aspect','zoom','yaw','bank','pitch','placement','exposure','paint','finish','accent'].map(n=>[n,gl.getUniformLocation(p,n)]));
  gl.uniform1i(loc.paint,0);gl.uniform1i(loc.finish,1);
  const aniso=gl.getExtension('EXT_texture_filter_anisotropic');
  async function map(bytes,material){
@@ -130,7 +137,8 @@ export function renderer(canvas, shelf=false){
    const q=bytes(doc.accessors[sampler.output].bufferView);
    const keys=new Float32Array(q.buffer,q.byteOffset,q.byteLength/4);
    const angle=k=>2*Math.atan2(keys[k*4+1],keys[k*4+3]);
-   const render=(yaw,pitch,bank,x,z,light)=>{
+   const render=(yaw,pitch,bank,x,z,light,rotation)=>{
+     if(shelf)gl.uniformMatrix3fv(loc.orientation,false,rotation);
      fields.forEach(([a,b,n])=>{
        gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(a);
        gl.vertexAttribPointer(a,n,gl.FLOAT,false,0,0);
@@ -144,6 +152,10 @@ export function renderer(canvas, shelf=false){
      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,idx);
      gl.drawElements(gl.TRIANGLES,doc.accessors[mesh.indices].count,gl.UNSIGNED_SHORT,0);
    };
+   if(shelf){
+     const v=bytes(doc.accessors[mesh.attributes.POSITION].bufferView);
+     render.points=new Float32Array(v.buffer,v.byteOffset,v.byteLength/4).slice();
+   }
    render.duration=doc.accessors[sampler.input].max[0]*1000;
    render.angle=t=>{
      const k=t*(keys.length/4-1), a=Math.floor(k);
