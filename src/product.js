@@ -16,10 +16,9 @@ export function shelfShop(shelf,products,imageURL){
    <div class="shelf-base">
      <div class="shelf-ui">
        <div class="shelf-pagination">
-         <button class="front-view" aria-label="Return pouch to front view">Front</button>
-         <button aria-label="Previous blend on shelf">←</button>
+         <button class="blend-arrow" aria-label="Previous blend on shelf"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button>
          <div class="shelf-dots"></div>
-         <button aria-label="Next blend on shelf">→</button>
+         <button class="blend-arrow" aria-label="Next blend on shelf"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></button>
        </div>
        <div class="shelf-offer">
          <div class="shelf-copy" aria-live="polite" aria-atomic="true">
@@ -115,19 +114,14 @@ export function shelfShop(shelf,products,imageURL){
  const pagination=$('.shelf-pagination');
  function step(dir){pick(active<0?(dir>0?0:3):(active+dir+4)%4)}
  function toggle(i){pick(i===active?-1:i)}
- pagination.children[1].onclick=()=>step(-1);
- pagination.children[3].onclick=()=>step(1);
+ pagination.querySelectorAll('.blend-arrow')[0].onclick=()=>step(-1);
+ pagination.querySelectorAll('.blend-arrow')[1].onclick=()=>step(1);
  function resetRow(){
    const i=active;pick(-1);if(i>=0)bags[i].focus({preventScroll:true});
  }
- $('.front-view').onclick=()=>{
-   const state=poses[active];
-   state.spin=false;state.rest=true;schedule();
- };
  function guide(){
-   $('.front-view').disabled=!models[active];
    $('.shelf-guide').textContent=active<0?'Tap to unveil':
-     models[active]?'Drag in any direction · Tap again to show all':'Tap again to show all';
+     models[active]?'Drag to rotate · Tap again to return':'Tap again to return';
  }
  function pick(i){
    if(active>=0)poses[active].spin=false;
@@ -243,7 +237,7 @@ export function shelfShop(shelf,products,imageURL){
    focus=409;
    const head=heading.offsetHeight, controls=base.offsetHeight;
    const gap=short?3:10;
-   const labelBand=short?27:w<=600?31:h<=680?39:50;
+   const labelBand=short?14:22;
    const room=Math.max(78,h-nav-head-controls-labelBand-gap*3);
    size=Math.min(w*.96/950,room/focus);
    const spare=Math.max(0,room-focus*size);
@@ -254,7 +248,9 @@ export function shelfShop(shelf,products,imageURL){
    boxes.forEach(([x1,y1,x2,y2],i)=>{
      const b=bags[i], label=names[i];
      label.style.left=w/2+((x1+x2)/2-640)*size+'px';
-     label.style.width=Math.min(w<=600?112:139,(w<=600?197:217)*size)+'px';
+     label.style.width=Math.min(w<=600?112:139,(w<=600?207:217)*size)+'px';
+     // Frame y=559 is the physical shelf edge; anchor each pill directly to it.
+     label.style.bottom=-(short?2:Math.min(5,Math.round(size*8)))+'px';
      label.classList.toggle('tight',size*217<82);
      label.style.fontSize=Math.min(short?11:w<=600?12:15,Math.max(9,217*size*.135))+'px';
      b.style.left=w/2+(x1-640)*size+'px';
