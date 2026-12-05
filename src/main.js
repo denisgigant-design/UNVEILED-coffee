@@ -1,5 +1,5 @@
-import {scenes,timeline} from './scenes.js?v=6';
-import {showroom} from "./showroom.js?v=6";
+import {scenes,timeline} from './scenes.js?v=7';
+import {showroom} from "./showroom.js?v=7";
 import {scrollFilm} from './film.js?v=4';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));const stage=$('.stage'),journey=$('.journey'),video=$('#film'),poster=$('#poster');const reduced=matchMedia('(prefers-reduced-motion: reduce)'),mobile=matchMedia('(max-width: 768px), (hover: none)');const images=['entrance','film-inside','film-machine','film-ritual','film-shelf'];const chapters=['The entrance','Inside the café','The craft','The ritual','The collection'];const beatNodes=$$('.beat-copy');let lastBeat=-1,progress=0;
 const imageURL=n=>new URL(`../public/img/${n}.webp${n.endsWith('-cut')?'?v=5':''}`,import.meta.url).href;
@@ -21,9 +21,9 @@ const seek=scrollFilm(stage,video,reduced,(p,enabled,drawn)=>{
   let f=enabled?drawn:(p>.99?434:(p>=215/434&&p<=252/434?231:0));
   // Frame 434 is also stored as a still. Keep its hotspots usable while a
   // mobile decoder catches up or a film segment is unavailable.
-  const shelfStill=enabled&&p>=.999&&drawn!==434;
+  const shelfStill=enabled&&p>=.999&&drawn<432;
   stage.classList.toggle('shelf-still',shelfStill);
-  if(shelfStill)f=434;
+  if(enabled&&p>=.999)f=434;
   if(!enabled||shelfStill){
     const shot=imageURL(f===231?'focus-1':f===434?'focus-2':images[b]);
     if(poster.src!==shot)poster.src=shot;

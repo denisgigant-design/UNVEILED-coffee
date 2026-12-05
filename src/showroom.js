@@ -17,7 +17,13 @@ vec3 rotateBag(vec3 v){
 void main(){
   st=uv;N=rotateBag(nor);
   P=rotateBag(pos)/.23+placement;
-  float d=1.-P.z/3.2;
+  // Orthographic shelf camera keeps the seal and foot on the measured
+  // frame edges as the bag rotates. The carousel retains its perspective.
+  #ifdef SHELF
+    float d=1.;
+  #else
+    float d=1.-P.z/3.2;
+  #endif
   gl_Position=vec4(zoom*vec2(P.x/aspect,P.y),-.25*P.z,d);
 }`;
 const fragment=`
@@ -57,7 +63,7 @@ void main(){
  // Shelf focus uses a softbox reflection that travels over the folds.
  if(exposure>1.01){
    float gleam=lobe(ray,vec3(-.42,.22,.89),16.);
-   rgb+=accent*(.17*gleam+.24*edge);
+   rgb+=accent*(.17*gleam+.24*edge)*smoothstep(1.01,1.12,exposure);
  }
  gl_FragColor=vec4(rgb*exposure,1.);
 }`;
@@ -68,7 +74,7 @@ export function renderer(canvas, shelf=false){
  const p=gl.createProgram();
  for(const [type,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]){
    const s=gl.createShader(type);
-   gl.shaderSource(s,source);gl.compileShader(s);
+   gl.shaderSource(s,(shelf?'#define SHELF\n':'')+source);gl.compileShader(s);
    if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
    gl.attachShader(p,s);gl.deleteShader(s);
  }
