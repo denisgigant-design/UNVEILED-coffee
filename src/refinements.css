@@ -20,3 +20,22 @@
 
 /* v12: name tags sit fully below the pouch baseline on the wood fascia. */
 .shelf .pouch-name{top:100%;bottom:auto;line-height:1;gap:.28em;padding:0 3px;box-shadow:0 1px 5px #08060465;}
+
+/* V13: The founders' archive — a restrained museum-style editorial feature. */
+.heritage{position:relative;isolation:isolate;overflow:hidden;padding:clamp(64px,8vw,112px) 7vw;background:radial-gradient(ellipse at 29% 42%,#6a48232b,transparent 58%),linear-gradient(180deg,#100d0b,#1a1410 50%,#100d0b);border-block:1px solid #d5ab7124}
+.heritage-inner{max-width:1230px;margin:auto;display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.05fr);gap:clamp(35px,8vw,115px);align-items:center}
+.heritage-archive{margin:0;position:relative;max-width:440px;width:100%;justify-self:center}
+.heritage-photo{position:relative;padding:9px;border:1px solid #a68a6266;border-radius:4px;background:linear-gradient(130deg,#6e523245,#1f1712 40%,#513c2a52);box-shadow:0 25px 65px #0008,inset 0 0 0 3px #100d0b}
+.heritage-photo img{width:100%;height:auto;aspect-ratio:3/4;object-fit:contain;display:block;border:1px solid #bca2804a;border-radius:2px}
+.heritage-archive figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:13px 0 0;border-bottom:1px solid #d5ab7128;padding-bottom:9px;color:#c1ab90;line-height:1.5;font-size:10px;letter-spacing:.13em;text-transform:uppercase}
+.heritage-archive figcaption span:last-child{white-space:nowrap;color:#a38b73}
+.heritage-copy{position:relative;z-index:1}
+.heritage-copy:before{content:'1883';position:absolute;z-index:-1;left:-.055em;top:-.31em;font:500 clamp(100px,19vw,250px)/1 Georgia,serif;letter-spacing:-.09em;color:#d4ad7510;pointer-events:none}
+.heritage-copy .eyebrow{margin-bottom:20px}
+.heritage-copy h2{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:clamp(3.1rem,6.1vw,6.2rem);line-height:1;letter-spacing:-.065em}
+.heritage-copy .heritage-lead{color:#dfcfb9;font-size:clamp(17px,1.6vw,21px);line-height:1.55;margin-top:24px;max-width:440px}
+.heritage-copy>p:not(.eyebrow):not(.heritage-lead):not(.heritage-note){margin-top:19px;max-width:450px;color:#bbaa98;font-size:15px;line-height:1.75}
+.heritage-mark{display:flex;align-items:center;gap:13px;margin-top:28px;color:#d0aa73;font-size:10px;letter-spacing:.2em;text-transform:uppercase}
+.heritage-mark:before{content:'';width:35px;height:1px;background:#d0aa7377}
+.heritage-note{margin-top:15px;color:#998775;font-size:10px;letter-spacing:.03em}
+@media(max-width:740px){.heritage{padding:60px 6vw}.heritage-inner{grid-template-columns:1fr;gap:44px}.heritage-archive{max-width:340px}.heritage-copy h2{font-size:clamp(3rem,12vw,4.7rem)}.heritage-copy:before{font-size:clamp(115px,30vw,190px);top:-.2em}.heritage-copy .heritage-lead{font-size:17px;margin-top:19px}.heritage-copy>p:not(.eyebrow):not(.heritage-lead):not(.heritage-note){font-size:14px}.heritage-archive figcaption{font-size:9px;letter-spacing:.09em}}
