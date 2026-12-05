@@ -1,11 +1,11 @@
 import {front,turn,unwind,matrix,span,hitBounds} from './rotation.js?v=9';
-import {renderer} from './showroom.js?v=8';
+import {renderer} from './showroom.js?v=10';
 // Concept profiles and demo prices. No checkout or payment service.
-const profiles=[
- ['Medium roast','Cocoa · Hazelnut · Caramel','A round, chocolatey cup with a soft, nutty finish.',14],
- ['Light roast','Apricot · Orange blossom · Honey','Floral on the first sip, with bright stone fruit and a honeyed finish.',15],
- ['Medium-dark roast','Toffee · Cinnamon · Cacao','A rich, warming blend with a little spice beneath the sweetness.',15],
- ['Dark roast','Dark chocolate · Walnut · Molasses','Full-bodied and smooth, with a long, bittersweet finish.',14]
+export const profiles=[
+ ['Medium roast','Cocoa · Hazelnut · Caramel','A round, chocolatey cup with a soft, nutty finish.',14,'Original is imagined as the first blend in the Unveiled collection: a return to the simple pleasure of a well-made cup. Inspired by the quiet ritual of the café, it brings the comfort of cocoa and hazelnut together with a caramel finish. A familiar starting point, made to be rediscovered every day.'],
+ ['Light roast','Apricot · Orange blossom · Honey','Floral on the first sip, with bright stone fruit and a honeyed finish.',15,'Dawn takes its inspiration from the first light breaking over the mountains. Its brighter, delicate character is imagined for slow mornings, when the aroma of freshly ground coffee is the first thing to fill the room. A lighter roast lets the floral and fruit notes lead.'],
+ ['Medium-dark roast','Toffee · Cinnamon · Cacao','A rich, warming blend with a little spice beneath the sweetness.',15,'Ember is inspired by the final glow of a fire: warm, rich and lingering. Conceived as the more expressive side of Unveiled, it brings together the sweetness of toffee, the warmth of cinnamon and the depth of cacao. A coffee for moments that deserve a little longer.'],
+ ['Dark roast','Dark chocolate · Walnut · Molasses','Full-bodied and smooth, with a long, bittersweet finish.',14,'Midnight is the quietest expression of the collection, inspired by a café after the lights have dimmed. A deeper roast and bittersweet notes evoke the stillness of the evening, with the richness of dark chocolate and molasses. A bold cup to savour at your own pace.']
 ];
 export function shelfShop(shelf,products,imageURL){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -20,7 +20,6 @@ export function shelfShop(shelf,products,imageURL){
          <button aria-label="Previous blend on shelf">←</button>
          <div class="shelf-dots"></div>
          <button aria-label="Next blend on shelf">→</button>
-         <button class="reset-row" aria-label="Show all blends">Show all</button>
        </div>
        <div class="shelf-offer">
          <div class="shelf-copy" aria-live="polite" aria-atomic="true">
@@ -118,9 +117,9 @@ export function shelfShop(shelf,products,imageURL){
  function toggle(i){pick(i===active?-1:i)}
  pagination.children[1].onclick=()=>step(-1);
  pagination.children[3].onclick=()=>step(1);
- $('.reset-row').onclick=()=>{
-   const i=active;pick(-1);bags[i].focus({preventScroll:true});
- };
+ function resetRow(){
+   const i=active;pick(-1);if(i>=0)bags[i].focus({preventScroll:true});
+ }
  $('.front-view').onclick=()=>{
    const state=poses[active];
    state.spin=false;state.rest=true;schedule();
@@ -244,7 +243,7 @@ export function shelfShop(shelf,products,imageURL){
    focus=409;
    const head=heading.offsetHeight, controls=base.offsetHeight;
    const gap=short?3:10;
-   const labelBand=short?31:h<=680?39:50;
+   const labelBand=short?27:w<=600?31:h<=680?39:50;
    const room=Math.max(78,h-nav-head-controls-labelBand-gap*3);
    size=Math.min(w*.96/950,room/focus);
    const spare=Math.max(0,room-focus*size);
@@ -255,9 +254,9 @@ export function shelfShop(shelf,products,imageURL){
    boxes.forEach(([x1,y1,x2,y2],i)=>{
      const b=bags[i], label=names[i];
      label.style.left=w/2+((x1+x2)/2-640)*size+'px';
-     label.style.width=Math.min(139,217*size)+'px';
+     label.style.width=Math.min(w<=600?112:139,(w<=600?197:217)*size)+'px';
      label.classList.toggle('tight',size*217<82);
-     label.style.fontSize=Math.min(short?12:15,Math.max(9,217*size*.148))+'px';
+     label.style.fontSize=Math.min(short?11:w<=600?12:15,Math.max(9,217*size*.135))+'px';
      b.style.left=w/2+(x1-640)*size+'px';
      b.style.width=(x2-x1)*size+'px';
      b.style.height=(y2-y1)*size+'px';
@@ -344,7 +343,7 @@ export function shelfShop(shelf,products,imageURL){
  }
  shelf.onkeydown=e=>{
    if(e.key==='Escape'&&!cart.hidden){basket(false);return}
-   if(e.key==='Escape'&&active>=0){$('.reset-row').click();return}
+   if(e.key==='Escape'&&active>=0){resetRow();return}
    if(!cart.hidden)return;
    if(active>=0&&e.shiftKey&&e.key.startsWith('Arrow')){
      const state=poses[active],step=Math.PI/8;
