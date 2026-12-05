@@ -237,7 +237,7 @@ export function shelfShop(shelf,products,imageURL){
    focus=409;
    const head=heading.offsetHeight, controls=base.offsetHeight;
    const gap=short?3:10;
-   const labelBand=short?14:22;
+   const labelBand=short?22:36;
    const room=Math.max(78,h-nav-head-controls-labelBand-gap*3);
    size=Math.min(w*.96/950,room/focus);
    const spare=Math.max(0,room-focus*size);
@@ -249,10 +249,14 @@ export function shelfShop(shelf,products,imageURL){
      const b=bags[i], label=names[i];
      label.style.left=w/2+((x1+x2)/2-640)*size+'px';
      label.style.width=Math.min(w<=600?112:139,(w<=600?207:217)*size)+'px';
-     // Frame y=559 is the physical shelf edge; anchor each pill directly to it.
-     label.style.bottom=-(short?2:Math.min(5,Math.round(size*8)))+'px';
+     // The pouch ends at source y=559. The timber fascia is below it.
+     // Position the entire pill within the fascia, not on the pouch face.
+     const pillHeight=Math.min(30,Math.max(14,39*size));
+     label.style.top=(focus*size+7*size)+'px';
+     label.style.bottom='auto';
+     label.style.height=pillHeight+'px';
      label.classList.toggle('tight',size*217<82);
-     label.style.fontSize=Math.min(short?11:w<=600?12:15,Math.max(9,217*size*.135))+'px';
+     label.style.fontSize=Math.min(14,Math.max(8,24*size))+'px';
      b.style.left=w/2+(x1-640)*size+'px';
      b.style.width=(x2-x1)*size+'px';
      b.style.height=(y2-y1)*size+'px';
