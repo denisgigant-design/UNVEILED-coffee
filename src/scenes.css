@@ -180,3 +180,46 @@
  .shelf[data-blend=all] .shelf-guide{display:inline-block;vertical-align:middle;margin:0 0 0 12px}
  .shelf .scene-heading h2{display:inline-block;vertical-align:middle}
 }
+
+/* v10: one visual language for shelf and carousel. */
+.shelf-pagination>button,.carousel-controls>button{flex:0 0 auto;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid #d1b8915c;background:#161310dd;color:var(--accent);font:22px/1 Arial;padding:0;transition:border-color .2s,filter .2s}
+.shelf-pagination>button:hover,.carousel-controls>button:hover{border-color:var(--accent);background:#161310dd;filter:brightness(1.15)}
+.shelf-pagination .front-view{width:78px;border-radius:24px;font:500 13px var(--body)}
+.shelf[data-blend=all] .front-view{display:none}
+.carousel-controls{gap:16px}
+.carousel-controls .dots{gap:0;display:flex;align-items:center}
+.carousel-controls .dots button{width:34px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center}
+.carousel-controls .dots button:after{position:static;width:7px;height:7px;background:#9d8d7a;border-radius:18px;transition:width .3s,background .3s;inset:auto}
+.carousel-controls .dots button.active:after{width:24px;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+.collection-index{gap:8px}
+.collection-index button{border:1px solid color-mix(in srgb,var(--swatch,var(--accent)) 40%,#261d17);border-radius:999px;background:#1b1511f5;color:#f9eedf;padding:9px 5px}
+.collection-index button.active{background:var(--accent);color:#16110e;border-color:var(--accent)}
+.collection-index button.active b{background:#16110e}
+.collection .product-info h3{color:var(--accent)}
+.collection:is([data-blend=dawn],[data-blend=midnight]) .product-info h3{font-family:Georgia,serif;letter-spacing:-.035em}
+.collection[data-blend=dawn] .product-info h3{font-style:italic}
+.collection[data-blend=ember] .product-info h3{font-weight:700}
+.collection .halo{background:radial-gradient(ellipse at 50% 52%,color-mix(in srgb,var(--accent) 25%,transparent),transparent 63%)}
+.blend-story{margin-top:26px;max-width:460px}
+.blend-story .eyebrow{margin-bottom:10px}
+.blend-story #blend-history{font-size:15px;line-height:1.75;color:#dfd3c6}
+.blend-concept{font-size:10px;letter-spacing:.04em;margin-top:12px;color:var(--muted)}
+.product-info .spec strong{text-align:right}
+@media(max-width:600px){
+ .shelf .scene-heading h2{font-size:clamp(29px,8.5vw,39px)}
+ .pouch-name{height:25px;top:calc(100% + 5px);gap:.25em;padding:0 2px}
+ .shelf .shelf-pagination{gap:8px}
+ .shelf-pagination .front-view{width:61px;font-size:11px}
+ .shelf-dots button,.carousel-controls .dots button{width:clamp(23px,6.6vw,29px)}
+ .carousel-controls .dots button.active:after,.shelf-dots [aria-pressed=true]:before{width:18px}
+ .collection-index button{font-size:10px;padding:8px 3px;gap:4px}
+ .collection-index{gap:5px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ .shelf .scene-heading h2{font-size:clamp(25px,3.8vw,34px)}
+ .pouch-name{height:22px;top:calc(100% + 3px)}
+ .shelf .shelf-pagination{gap:4px 8px;grid-template-columns:44px auto 44px}
+ .shelf-pagination .front-view{grid-row:2;grid-column:1/-1;justify-self:center;height:28px;width:70px}
+ .shelf-dots button{width:20px}
+ .shelf-pagination>button:not(.front-view){width:44px;height:44px}
+}
