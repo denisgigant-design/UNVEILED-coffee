@@ -1,4 +1,4 @@
-import {scenes,timeline} from './scenes.js?v=8';
+import {scenes,timeline} from './scenes.js?v=9';
 import {showroom} from "./showroom.js?v=8";
 import {scrollFilm} from './film.js?v=4';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));const stage=$('.stage'),journey=$('.journey'),video=$('#film'),poster=$('#poster');const reduced=matchMedia('(prefers-reduced-motion: reduce)'),mobile=matchMedia('(max-width: 768px), (hover: none)');const images=['entrance','film-inside','film-machine','film-ritual','film-shelf'];const chapters=['The entrance','Inside the café','The craft','The ritual','The collection'];const beatNodes=$$('.beat-copy');let lastBeat=-1,progress=0;

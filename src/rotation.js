@@ -25,14 +25,18 @@ export function matrix([x,y,z,w]){
     2*(x*z+w*y),2*(y*z-w*x),1-2*(x*x+y*y)
   ];
 }
-// Fit the rotated mesh inside one shelf slot. Only reduce the zoom
-// when a corner would be clipped or extend across another pouch.
-export function fit(m,points){
-  let h=0,v=0;
+// All four meshes have a maximum radius of 0.573 pouch heights.
+// A transparent square of side 1.18 holds every pose at constant zoom.
+export const span=1.18;
+export function hitBounds(m,points,height){
+  let left=0,right=0,top=0,bottom=0;
+  const scale=height/.23;
   for(let j=0;j<points.length;j+=3){
     const x=points[j],y=points[j+1],z=points[j+2];
-    h=Math.max(h,Math.abs(m[0]*x+m[3]*y+m[6]*z));
-    v=Math.max(v,Math.abs(m[1]*x+m[4]*y+m[7]*z));
+    const u=(m[0]*x+m[3]*y+m[6]*z)*scale;
+    const v=-(m[1]*x+m[4]*y+m[7]*z)*scale;
+    left=Math.min(left,u);right=Math.max(right,u);
+    top=Math.min(top,v);bottom=Math.max(bottom,v);
   }
-  return Math.min(1,.30*.23/h,.501*.23/v);
+  return {left,right,top,bottom};
 }

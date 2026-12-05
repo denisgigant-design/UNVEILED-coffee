@@ -1,4 +1,4 @@
-import {shelfShop} from './product.js?v=8';
+import {shelfShop} from './product.js?v=9';
 // Scroll timing is separate from decoded frame time. The film keeps every
 // sample, with more scroll distance for the exploded view and final shelf.
 export function timeline(u) {

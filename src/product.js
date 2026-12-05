@@ -1,4 +1,4 @@
-import {front,turn,unwind,matrix,fit} from './rotation.js?v=8';
+import {front,turn,unwind,matrix,span,hitBounds} from './rotation.js?v=9';
 import {renderer} from './showroom.js?v=8';
 // Concept profiles and demo prices. No checkout or payment service.
 const profiles=[
@@ -201,7 +201,16 @@ export function shelfShop(shelf,products,imageURL){
        target.width=off.width;target.height=off.height;
      }
      const orientation=matrix(state.q);
-     gl.clear(.68,1.96*fit(orientation,render.points));
+     const [x1,y1,x2,y2]=boxes[i];
+     const height=(y2-y1)*size*(1+.11*gain);
+     // Rotation never changes the pivot or zoom. Overhang is intentional.
+     const pos=hitBounds(orientation,render.points,height);
+     const x=(x2-x1)*size/2;
+     const y=(y2-y1)*size-height/2;
+     target.style.cssText=`width:${span*height}px;height:${span*height}px;left:${x}px;top:${y}px`;
+     // Keep the protruding part grabbable without blocking the whole square.
+     b.style.setProperty('--reach',`${y+pos.top}px ${(x2-x1)*size-x-pos.right}px ${(y2-y1)*size-y-pos.bottom}px ${x+pos.left}px`);
+     gl.clear(1,2/span);
      render(0,0,0,0,0,1+.12*gain,orientation);
      const ctx=target.getContext('2d');
      ctx.clearRect(0,0,off.width,off.height);ctx.drawImage(off,0,0);
@@ -256,8 +265,8 @@ export function shelfShop(shelf,products,imageURL){
    });
    base.style.top=foot+labelBand+gap+spare*.12+'px';
    const pixels=Math.min(1080,Math.max(160,Math.round(size*focus*Math.min(2.5,devicePixelRatio))));
-   if(off.height!==pixels||off.width!==Math.round(.68*pixels)){
-     off.height=pixels;off.width=Math.round(.68*pixels);
+   if(off.height!==pixels||off.width!==pixels){
+     off.height=pixels;off.width=pixels;
    }
    refresh();
    return [size,center];
