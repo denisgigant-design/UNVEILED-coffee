@@ -97,9 +97,9 @@ function change(i,dir,user=false){
  animate(B.el,[{opacity:user?.70:.20},{opacity:1}],user?105:240);
  const travel=user?[.12,.08,.07,.17,.22,.29]:[.24,.15,.13,.32,.40,.48];
  const exits=user?[.06,.04,.05,.09,.12,.15]:[.12,.08,.10,.18,.22,.28];
- B.ls.forEach((el,j)=>animate(el,[{transform:translate(dir*width*travel[j])},{transform:translate(0)}],user?[165,150,155,190,205,225][j]:[420,390,400,480,500,520][j]));
+ B.ls.forEach((el,j)=>animate(el,[{transform:translate(dir*width*travel[j])},{transform:translate(0)}],user?[165,150,155,190,205,225][j]:[420,390,400,480,500,520][j],user?[30,0,0,12,22,32][j]:0));
  A.ls.forEach((el,j)=>animate(el,[{transform:translate(0)},{transform:translate(-dir*width*exits[j])}],user?145:300));
- const detail=B.el.querySelector('.blend-detail');if(detail)animate(detail,[{opacity:.55},{opacity:1}],user?140:300);
+ const detail=B.el.querySelector('.blend-detail');if(detail)animate(detail,user?[{opacity:.55,translate:(dir*12)+'px 0'},{opacity:1,translate:'0px 0'}]:[{opacity:.55},{opacity:1}],user?150:300,user?40:0);
  const f={animations};flight=f;
  Promise.allSettled(animations.map(a=>a.finished)).then(()=>{if(flight===f)settle()});
 }
