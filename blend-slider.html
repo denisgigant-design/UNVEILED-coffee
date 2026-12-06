@@ -106,9 +106,9 @@ function change(i,dir,user=false){
  B.ls.forEach((el,j)=>animate(el,[{transform:translate(dir*width*travel[j])},{transform:translate(0)}],user?[165,150,155,190,205,225][j]:[420,390,400,480,500,520][j],user?[30,0,0,12,22,32][j]:0));
  // Each bean and ingredient starts together beneath the pack, then grows into its depth plane.
  const burstMs=user?210:520;
- const burst=(el)=>{const x=el._burstX||0,y=el._burstY||0;animate(el,[{transform:`translate3d(${x}px,${y}px,0) scale(.25)`},{transform:'translate3d(0,0,0) scale(1)'}],burstMs);};
- B.ps.forEach(([el,inner,shadow])=>{burst(el);burst(shadow)});
- B.ingredients.forEach(([el,inner,asset,shadow])=>{burst(el);burst(shadow)});
+ const burst=(el,layer)=>{const x=(el._burstX||0)+dir*width*(travel[2]-travel[layer]),y=el._burstY||0;animate(el,[{transform:`translate3d(${x}px,${y}px,0) scale(.25)`},{transform:'translate3d(0,0,0) scale(1)'}],burstMs);};
+ B.ps.forEach(([el,inner,shadow],j)=>{burst(el,j<16?3:5);burst(shadow,1)});
+ B.ingredients.forEach(([el,inner,asset,shadow])=>{burst(el,4);burst(shadow,1)});
  A.ls.forEach((el,j)=>animate(el,[{transform:translate(0)},{transform:translate(-dir*width*exits[j])}],user?145:300));
  const detail=B.el.querySelector('.blend-detail');if(detail)animate(detail,user?[{opacity:.55,translate:(dir*12)+'px 0'},{opacity:1,translate:'0px 0'}]:[{opacity:.55},{opacity:1}],user?150:300,user?40:0);
  const f={animations};flight=f;
